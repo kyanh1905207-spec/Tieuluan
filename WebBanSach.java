@@ -4,6 +4,7 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
 import java.util.*;
@@ -29,7 +30,6 @@ abstract class Sach {
 class SachVatLy extends Sach {
     private double TrongLuong;
     private int SoLuongKho;
-
     public SachVatLy(String MaSach, String TenSach, String TacGia, double GiaTien,
                      double TrongLuong, int SoLuongKho) {
         super(MaSach, TenSach, TacGia, GiaTien);
@@ -71,15 +71,31 @@ class KetNoiSQL {
     }
 }
 
-public class WebBanSach{
+public class WebBanSach {
     public static void main(String[] args) throws Exception {
         HttpServer MayChu = HttpServer.create(new InetSocketAddress(8080), 0);
         MayChu.createContext("/", TraoDoi -> {
-            byte[] NoiDungHtml = Files.readAllBytes(Paths.get("index.html"));
-            TraoDoi.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
-            TraoDoi.sendResponseHeaders(200, NoiDungHtml.length);
-            try (OutputStream LuongRa = TraoDoi.getResponseBody()) {
-                LuongRa.write(NoiDungHtml);
+            String DuongDan = TraoDoi.getRequestURI().getPath();
+            if ("/".equals(DuongDan)) {
+                byte[] NoiDungHtml = Files.readAllBytes(Paths.get("index.html"));
+                TraoDoi.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+                TraoDoi.sendResponseHeaders(200, NoiDungHtml.length);
+                try (OutputStream LuongRa = TraoDoi.getResponseBody()) {
+                    LuongRa.write(NoiDungHtml);
+                }
+            } else {
+                String TenFile = DuongDan.substring(1);
+                Path DuongDanFile = Paths.get(TenFile);
+                if (Files.exists(DuongDanFile) && (TenFile.endsWith(".jpg") || TenFile.endsWith(".png") || TenFile.endsWith(".jpeg"))) {
+                    byte[] DuLieuAnh = Files.readAllBytes(DuongDanFile);
+                    TraoDoi.getResponseHeaders().set("Content-Type", TenFile.endsWith(".png") ? "image/png" : "image/jpeg");
+                    TraoDoi.sendResponseHeaders(200, DuLieuAnh.length);
+                    try (OutputStream LuongRa = TraoDoi.getResponseBody()) {
+                        LuongRa.write(DuLieuAnh);
+                    }
+                } else {
+                    TraoDoi.sendResponseHeaders(404, -1);
+                }
             }
         });
         MayChu.createContext("/api/sach", TraoDoi -> {
@@ -126,6 +142,7 @@ public class WebBanSach{
                 CauLenh.setString(3, DuLieu.get("tenDangNhap"));
                 CauLenh.setString(4, DuLieu.get("matKhau"));
                 CauLenh.executeUpdate();
+
                 ResultSet KhoaMoi = CauLenh.getGeneratedKeys();
                 int MaKH = KhoaMoi.next() ? KhoaMoi.getInt(1) : 0;
                 GuiJson(TraoDoi, 200, "{\"maKH\":" + MaKH + ",\"hoTen\":\"" + DuLieu.get("hoTen") + "\"}");
@@ -192,7 +209,6 @@ public class WebBanSach{
             String ThamSo = TraoDoi.getRequestURI().getQuery();
             int MaKH = Integer.parseInt(ThamSo.split("=")[1]);
             StringBuilder ChuoiJson = new StringBuilder("[");
-
             try (Connection KetNoi = KetNoiSQL.LayKetNoi();
                  PreparedStatement CauLenh = KetNoi.prepareStatement(
                      "SELECT s.tenSach, s.dinhDang FROM TuSachDienTu t " +
@@ -210,7 +226,6 @@ public class WebBanSach{
             ChuoiJson.append("]");
             GuiJson(TraoDoi, 200, ChuoiJson.toString());
         });
-
         MayChu.createContext("/api/admin/duyet", TraoDoi -> {
             Map<String, String> DuLieu = TachDuLieuForm(DocNoiDungGuiLen(TraoDoi));
             try (Connection KetNoi = KetNoiSQL.LayKetNoi()) {
