@@ -164,7 +164,9 @@
             { maSach: 'E04', tenSach: 'Tuổi Trẻ Đáng Giá Bao Nhiêu', tacGia: 'Rosie Nguyễn', giaTien: 40000, loaiSach: 'DIEN_TU', dinhDang: 'PDF', dungLuongMB: 10.5 },
             { maSach: 'E05', tenSach: 'Đắc Nhân Tâm (E-Book)', tacGia: 'Dale Carnegie', giaTien: 35000, loaiSach: 'DIEN_TU', dinhDang: 'EPUB', dungLuongMB: 9.5 }
         ];
-        const ANH_MAC_DINH = 'https://icon-library.com/images/book-cover-icon/book-cover-icon-23.jpg';
+        const ANH_MAC_DINH = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' 
+            height='260' viewBox='0 0 200 260'%3E%3Crect width='200' height='260' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' 
+            dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='16' fill='%23475569'%3EBìa Sách%3C/text%3E%3C/svg%3E";
         function LayLinkAnh(maSach) {
             const banDoAnh = {
                 'P01': 'https://salt.tikicdn.com/ts/product/b2/f3/04/28703c6b0e295d11c1d084693a1c6d1e.jpg',
@@ -218,7 +220,7 @@
                     <div>
                         <div class="khungBia">
                             <span class="nhanLoai">${s.loaiSach === 'VAT_LY' ? 'Sách Giấy' : 'E-Book ' + s.dinhDang}</span>
-                            <img src="${LayLinkAnh(s.maSach)}" alt="${s.tenSach}" class="anhBia" onerror="this.src='${ANH_MAC_DINH}'">
+                            <img src="${LayLinkAnh(s.maSach)}" alt="${s.tenSach}" class="anhBia" onerror="this.onerror=null; this.src='${ANH_MAC_DINH}'">
                         </div>
                         <div class="tenSach">${s.tenSach}</div>
                         <div class="tacGia">${s.tacGia}</div>
