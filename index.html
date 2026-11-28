@@ -32,10 +32,10 @@
         .luoiSach { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-bottom: 40px; }
         .theSach { background: white; border-radius: 6px; padding: 14px; border: 1px solid #eee; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
         .theSach:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); transform: translateY(-2px); }
-        .biaSach { height: 170px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-weight: bold; color: white; margin-bottom: 12px; position: relative; font-size: 16px; }
-        .biaVatLy { background: linear-gradient(135deg, #2e7d32, #66bb6a); }
-        .biaDienTu { background: linear-gradient(135deg, #1565c0, #42a5f5); }
-        .nhanLoai { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 3px; }
+        .khungBia { height: 200px; border-radius: 4px; margin-bottom: 12px; position: relative; overflow: hidden; border: 1px solid #f0f0f0; background: #fafafa; display: flex; align-items: center; justify-content: center; padding: 6px; }
+        .anhBia { max-width: 100%; max-height: 100%; object-fit: contain; transition: 0.3s; }
+        .theSach:hover .anhBia { transform: scale(1.05); }
+        .nhanLoai { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 3px; z-index: 2; }
         .tenSach { font-size: 15px; font-weight: bold; color: #222; margin-bottom: 4px; min-height: 36px; }
         .tacGia { font-size: 13px; color: #666; margin-bottom: 8px; }
         .giaTien { font-size: 17px; font-weight: bold; color: #d32f2f; margin-bottom: 6px; }
@@ -67,7 +67,6 @@
                 <input type="text" id="tuKhoaTimKiem" placeholder="Tìm tên sách, tác giả..." oninput="HienThiSach()">
                 <button onclick="HienThiSach()">Tìm kiếm</button>
             </div>
-
             <div class="nhomNutHeader">
                 <button class="nutHeader" onclick="MoModal('modalDangKy')">Tài khoản</button>
                 <button class="nutHeader" onclick="MoModal('modalTuSach')">Tủ E-Book</button>
@@ -94,10 +93,10 @@
                 <p>Mua Sách Giấy giao tận nhà • Mua E-Book đọc ngay trong Tủ Sách Điện Tử</p>
             </div>
         </div>
-
         <h2 class="tieuDeMuc" id="tieuDeDanhSach">Tất cả sản phẩm</h2>
         <div class="luoiSach" id="danhSachSach"></div>
     </div>
+
     <div class="nenModal" id="modalDangKy">
         <div class="hopModal">
             <div class="dauModal">
@@ -148,10 +147,10 @@
             <ul class="danhSachMuc" id="danhSachDonHangAdmin"></ul>
         </div>
     </div>
+
     <footer>
         © 2026 Dự án Website Bán Sách - Lập trình Hướng đối tượng (OOP)
     </footer>
-
     <script>
         const DuLieuSachMacDinh = [
             { maSach: 'P01', tenSach: 'Bến Xe', tacGia: 'Trương Thái Vi', giaTien: 35000, loaiSach: 'VAT_LY', trongLuong: 0.8, soLuongKho: 10 },
@@ -165,6 +164,22 @@
             { maSach: 'E04', tenSach: 'Tuổi Trẻ Đáng Giá Bao Nhiêu', tacGia: 'Rosie Nguyễn', giaTien: 40000, loaiSach: 'DIEN_TU', dinhDang: 'PDF', dungLuongMB: 10.5 },
             { maSach: 'E05', tenSach: 'Đắc Nhân Tâm (E-Book)', tacGia: 'Dale Carnegie', giaTien: 35000, loaiSach: 'DIEN_TU', dinhDang: 'EPUB', dungLuongMB: 9.5 }
         ];
+        const ANH_MAC_DINH = 'https://icon-library.com/images/book-cover-icon/book-cover-icon-23.jpg';
+        function LayLinkAnh(maSach) {
+            const banDoAnh = {
+                'P01': 'https://salt.tikicdn.com/ts/product/b2/f3/04/28703c6b0e295d11c1d084693a1c6d1e.jpg',
+                'P02': 'https://product.hstatic.net/200000343865/product/combo_sherlock_holmes_-_tieu_thuyet_toan_tap__2_tap__bia_cung__sieu_gia_re_1d02319828814d91b68a728c6e0c181f_large.jpg',
+                'P03': 'https://product.hstatic.net/200000343865/product/rung_na_uy__tai_ban_2021___bia_mem__813069c7a6194b739549f7f8d245f3ef_large.jpg',
+                'P04': 'https://salt.tikicdn.com/ts/product/a6/f6/c5/321e8a047ac44f2a8c3fe694e1893c5b.jpg',
+                'P05': 'https://salt.tikicdn.com/ts/product/44/73/27/fd3e0005964b597f63e70661d0e506f8.jpg',
+                'E01': 'https://static.cdn.vitan.vn/o/vitasrs/bookcover/320x480/600183af6708300007ed6b80.jpg',
+                'E02': 'https://nhasachphuongnam.com/images/detailed/193/nhung-chu-ca-heo-vaquita-cuoi-cung.jpg',
+                'E03': 'https://upload.wikimedia.org/wikipedia/en/0/08/The_Silence_of_the_Lambs_-_film_poster.jpg',
+                'E04': 'https://salt.tikicdn.com/ts/product/3e/ca/78/a3f404c559d0c6c256457c1a86417659.jpg',
+                'E05': 'https://bizweb.dktcdn.net/100/363/035/products/sach-dac-nhan-tam.jpg?v=1695631614972'
+            };
+            return banDoAnh[maSach] || ANH_MAC_DINH;
+        }
         let KhoSach = JSON.parse(localStorage.getItem('KhoSach')) || DuLieuSachMacDinh;
         let KhachHangHienTai = JSON.parse(localStorage.getItem('KhachHangHienTai')) || null;
         let TuSachDienTu = JSON.parse(localStorage.getItem('TuSachDienTu')) || [];
@@ -201,9 +216,9 @@
             document.getElementById('danhSachSach').innerHTML = danhSachLoc.map(s => `
                 <div class="theSach">
                     <div>
-                        <div class="biaSach ${s.loaiSach === 'VAT_LY' ? 'biaVatLy' : 'biaDienTu'}">
+                        <div class="khungBia">
                             <span class="nhanLoai">${s.loaiSach === 'VAT_LY' ? 'Sách Giấy' : 'E-Book ' + s.dinhDang}</span>
-                            ${s.tenSach}
+                            <img src="${LayLinkAnh(s.maSach)}" alt="${s.tenSach}" class="anhBia" onerror="this.src='${ANH_MAC_DINH}'">
                         </div>
                         <div class="tenSach">${s.tenSach}</div>
                         <div class="tacGia">${s.tacGia}</div>
@@ -231,7 +246,6 @@
                 document.getElementById('trangThaiNguoiDung').innerText = 'Xin chào, ' + KhachHangHienTai.hoTen;
             }
         }
-
         function ThemVaoGio(maSach) {
             const sach = KhoSach.find(s => s.maSach === maSach);
             if (sach.loaiSach === 'VAT_LY' && sach.soLuongKho <= 0) {
@@ -304,4 +318,5 @@
         HienThiGioHang();
     </script>
 </body>
+</html>
 </html>
