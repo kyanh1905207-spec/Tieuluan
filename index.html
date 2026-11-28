@@ -2,159 +2,306 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Cửa Hàng Sách OOP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhà Sách Trực Tuyến - Phong Cách Phương Nam</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #f2f4f8; }
-        header { background: #1e3a8a; color: white; padding: 15px 25px; display: flex; justify-content: space-between; }
-        .khungChinh { max-width: 1050px; margin: 20px auto; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 0 10px; }
-        .hop { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        .luoiSach { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .theSach { border: 1px solid #ddd; padding: 12px; border-radius: 6px; }
-        .nhan { padding: 3px 7px; font-size: 12px; border-radius: 4px; color: white; }
-        .sachGiay { background: #059669; }
-        .sachDienTu { background: #2563eb; }
-        button { background: #1e3a8a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; margin-top: 6px; }
-        input { width: 92%; padding: 7px; margin: 4px 0; border: 1px solid #ccc; border-radius: 4px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+        body { background-color: #f4f4f4; color: #333; }
+        .thanhTrenCung { background: #b71c1c; color: #fff; font-size: 13px; padding: 6px 0; }
+        .khungGioiHan { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+        .thanhTrenCung .khungGioiHan { display: flex; justify-content: space-between; }
+        header { background: #fff; padding: 15px 0; border-bottom: 1px solid #e5e5e5; }
+        .noiDungHeader { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .logo { font-size: 26px; font-weight: bold; color: #d32f2f; text-decoration: none; letter-spacing: 0.5px; }
+        .logo span { color: #333; font-weight: normal; font-size: 14px; display: block; }
+        .oTimKiem { flex: 1; display: flex; max-width: 500px; }
+        .oTimKiem input { flex: 1; padding: 10px 14px; border: 2px solid #d32f2f; border-radius: 4px 0 0 4px; outline: none; }
+        .oTimKiem button { background: #d32f2f; color: white; border: none; padding: 0 20px; border-radius: 0 4px 4px 0; cursor: pointer; font-weight: bold; }
+        .nhomNutHeader { display: flex; gap: 12px; align-items: center; }
+        .nutHeader { background: #fff; border: 1px solid #ddd; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-size: 14px; position: relative; }
+        .nutHeader:hover { border-color: #d32f2f; color: #d32f2f; }
+        .soGioHang { background: #d32f2f; color: white; border-radius: 50%; padding: 2px 7px; font-size: 12px; font-weight: bold; margin-left: 4px; }
+        nav { background: #d32f2f; }
+        .menuChinh { display: flex; list-style: none; flex-wrap: wrap; }
+        .menuChinh li a { display: block; color: white; text-decoration: none; padding: 12px 20px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .menuChinh li a:hover, .menuChinh li a.dangChon { background: #b71c1c; }
+        .banner { background: linear-gradient(135deg, #d32f2f, #ff6f00); color: white; padding: 35px 30px; border-radius: 8px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
+        .banner h1 { font-size: 28px; margin-bottom: 8px; }
+        .banner p { font-size: 15px; opacity: 0.95; }
+        .tieuDeMuc { font-size: 20px; font-weight: bold; color: #222; margin: 20px 0 15px; padding-left: 10px; border-left: 4px solid #d32f2f; }
+        .luoiSach { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-bottom: 40px; }
+        .theSach { background: white; border-radius: 6px; padding: 14px; border: 1px solid #eee; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+        .theSach:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); transform: translateY(-2px); }
+        .biaSach { height: 170px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-weight: bold; color: white; margin-bottom: 12px; position: relative; font-size: 16px; }
+        .biaVatLy { background: linear-gradient(135deg, #2e7d32, #66bb6a); }
+        .biaDienTu { background: linear-gradient(135deg, #1565c0, #42a5f5); }
+        .nhanLoai { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 3px; }
+        .tenSach { font-size: 15px; font-weight: bold; color: #222; margin-bottom: 4px; min-height: 36px; }
+        .tacGia { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .giaTien { font-size: 17px; font-weight: bold; color: #d32f2f; margin-bottom: 6px; }
+        .thongTinPhu { font-size: 12px; color: #777; margin-bottom: 10px; }
+        .nutMua { background: #d32f2f; color: white; border: none; padding: 9px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
+        .nutMua:hover { background: #b71c1c; }
+        .nenModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .hopModal { background: white; width: 90%; max-width: 480px; border-radius: 8px; padding: 20px; max-height: 85vh; overflow-y: auto; }
+        .dauModal { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .nutDong { background: none; border: none; font-size: 22px; cursor: pointer; color: #666; }
+        .hopModal input { width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #ccc; border-radius: 4px; }
+        .danhSachMuc { list-style: none; margin-bottom: 15px; }
+        .danhSachMuc li { padding: 8px 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; font-size: 14px; }
+        footer { background: #222; color: #ccc; text-align: center; padding: 20px; font-size: 13px; margin-top: 30px; }
     </style>
 </head>
 <body>
-    <header>
-        <h2>Nhà Sách Trực Tuyến</h2>
-        <div id="trangThaiNguoiDung">Chưa đăng nhập</div>
-    </header>
-
-    <div class="khungChinh">
-        <div class="hop">
-            <h3>Danh sách Sách</h3>
-            <div id="danhSachSach" class="luoiSach">Đang tải dữ liệu...</div>
-        </div>
-
-        <div>
-            <div class="hop" id="hopDangKy">
-                <h3>1. Đăng ký Khách hàng</h3>
-                <input id="hoTen" placeholder="Họ tên">
-                <input id="email" placeholder="Email">
-                <input id="tenDangNhap" placeholder="Tên đăng nhập">
-                <input id="matKhau" type="password" placeholder="Mật khẩu">
-                <button onclick="DangKy()">Đăng ký</button>
-            </div>
-
-            <div class="hop">
-                <h3>2. Giỏ hàng (<span id="soLuongGio">0</span>)</h3>
-                <ul id="danhSachGio"></ul>
-                <p><strong>Tổng tiền: <span id="tongTien">0</span> đ</strong></p>
-                <button onclick="ThanhToan()">Thanh toán</button>
-                <p id="thongBaoDon" style="color: green; font-weight: bold;"></p>
-            </div>
-
-            <div class="hop">
-                <h3>3. Tủ Sách Điện Tử</h3>
-                <ul id="tuSachDienTu"><li>Chưa có sách điện tử nào.</li></ul>
-            </div>
-
-            <div class="hop">
-                <h3>4. Admin Duyệt Đơn Sách Giấy</h3>
-                <input id="taiKhoanAdmin" placeholder="Tài khoản (vd: admin)">
-                <input id="matKhauAdmin" type="password" placeholder="Mật khẩu (vd: 123)">
-                <input id="maDonCanDuyet" placeholder="Nhập Mã Đơn Hàng">
-                <button onclick="DuyetDon()">Xác nhận giao</button>
-                <p id="thongBaoAdmin" style="color: red; font-weight: bold;"></p>
-            </div>
+    <div class="thanhTrenCung">
+        <div class="khungGioiHan">
+            <span>Hotline: 1900 6656 | Hệ thống Nhà Sách Trực Tuyến</span>
+            <span id="trangThaiNguoiDung">Chưa đăng nhập</span>
         </div>
     </div>
+    <header>
+        <div class="khungGioiHan noiDungHeader">
+            <a href="#" class="logo">NHÀ SÁCH OOP <span>Sách Giấy & E-Book Chính Hãng</span></a>
+
+            <div class="oTimKiem">
+                <input type="text" id="tuKhoaTimKiem" placeholder="Tìm tên sách, tác giả..." oninput="HienThiSach()">
+                <button onclick="HienThiSach()">Tìm kiếm</button>
+            </div>
+
+            <div class="nhomNutHeader">
+                <button class="nutHeader" onclick="MoModal('modalDangKy')">Tài khoản</button>
+                <button class="nutHeader" onclick="MoModal('modalTuSach')">Tủ E-Book</button>
+                <button class="nutHeader" onclick="MoModal('modalGioHang')">
+                    Giỏ hàng <span class="soGioHang" id="soLuongGio">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <nav>
+        <div class="khungGioiHan">
+            <ul class="menuChinh">
+                <li><a class="dangChon" onclick="LocLoaiSach('TAT_CA', this)">TẤT CẢ SÁCH</a></li>
+                <li><a onclick="LocLoaiSach('VAT_LY', this)">SÁCH GIẤY</a></li>
+                <li><a onclick="LocLoaiSach('DIEN_TU', this)">SÁCH ĐIỆN TỬ (E-BOOK)</a></li>
+                <li><a onclick="MoModal('modalAdmin')">QUẢN TRỊ (ADMIN)</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="khungGioiHan">
+        <div class="banner">
+            <div>
+                <h1>Hội Sách Trực Tuyến - Ưu Đãi Đặc Biệt</h1>
+                <p>Mua Sách Giấy giao tận nhà • Mua E-Book đọc ngay trong Tủ Sách Điện Tử</p>
+            </div>
+        </div>
+
+        <h2 class="tieuDeMuc" id="tieuDeDanhSach">Tất cả sản phẩm</h2>
+        <div class="luoiSach" id="danhSachSach"></div>
+    </div>
+    <div class="nenModal" id="modalDangKy">
+        <div class="hopModal">
+            <div class="dauModal">
+                <h3>Đăng ký Khách hàng</h3>
+                <button class="nutDong" onclick="DongModal('modalDangKy')">&times;</button>
+            </div>
+            <input id="hoTen" placeholder="Họ và tên">
+            <input id="email" placeholder="Email">
+            <input id="tenDangNhap" placeholder="Tên đăng nhập">
+            <input id="matKhau" type="password" placeholder="Mật khẩu">
+            <button class="nutMua" onclick="DangKy()">Hoàn tất đăng ký</button>
+        </div>
+    </div>
+    <div class="nenModal" id="modalGioHang">
+        <div class="hopModal">
+            <div class="dauModal">
+                <h3>Giỏ hàng của bạn</h3>
+                <button class="nutDong" onclick="DongModal('modalGioHang')">&times;</button>
+            </div>
+            <ul class="danhSachMuc" id="danhSachGio"></ul>
+            <p style="margin-bottom: 12px;"><strong>Tổng tiền: <span id="tongTien" style="color:#d32f2f;">0</span> đ</strong></p>
+            <button class="nutMua" onclick="ThanhToan()">Thanh toán ngay</button>
+            <p id="thongBaoDon" style="color: green; margin-top: 10px; font-weight: bold;"></p>
+        </div>
+    </div>
+    <div class="nenModal" id="modalTuSach">
+        <div class="hopModal">
+            <div class="dauModal">
+                <h3>Tủ Sách Điện Tử (E-Book)</h3>
+                <button class="nutDong" onclick="DongModal('modalTuSach')">&times;</button>
+            </div>
+            <ul class="danhSachMuc" id="tuSachDienTu"></ul>
+        </div>
+    </div>
+    <div class="nenModal" id="modalAdmin">
+        <div class="hopModal">
+            <div class="dauModal">
+                <h3>Admin Duyệt Đơn Sách Giấy</h3>
+                <button class="nutDong" onclick="DongModal('modalAdmin')">&times;</button>
+            </div>
+            <p style="font-size:13px; color:#666; margin-bottom:10px;">Tài khoản mẫu: <b>admin</b> / Mật khẩu: <b>123</b></p>
+            <input id="taiKhoanAdmin" placeholder="Tài khoản Admin">
+            <input id="matKhauAdmin" type="password" placeholder="Mật khẩu Admin">
+            <input id="maDonCanDuyet" placeholder="Nhập Mã Đơn Hàng cần duyệt (vd: 1)">
+            <button class="nutMua" onclick="DuyetDon()">Xác nhận giao hàng & Trừ kho</button>
+            <p id="thongBaoAdmin" style="margin-top: 10px; font-weight: bold;"></p>
+            <h4 style="margin-top: 15px;">Danh sách đơn hàng hiện có:</h4>
+            <ul class="danhSachMuc" id="danhSachDonHangAdmin"></ul>
+        </div>
+    </div>
+    <footer>
+        © 2026 Dự án Website Bán Sách - Lập trình Hướng đối tượng (OOP)
+    </footer>
 
     <script>
-        let KhachHangHienTai = null;
+        const DuLieuSachMacDinh = [
+            { maSach: 'P01', tenSach: 'Bến Xe', tacGia: 'Trương Thái Vi', giaTien: 35000, loaiSach: 'VAT_LY', trongLuong: 0.8, soLuongKho: 10 },
+            { maSach: 'P02', tenSach: 'Sherlock Holmes', tacGia: 'Arthur Conan Doyle', giaTien: 45000, loaiSach: 'VAT_LY', trongLuong: 1.2, soLuongKho: 10 },
+            { maSach: 'P03', tenSach: 'Rừng Na Uy', tacGia: 'Haruki Murakami', giaTien: 30000, loaiSach: 'VAT_LY', trongLuong: 0.6, soLuongKho: 8 },
+            { maSach: 'P04', tenSach: 'Đắc Nhân Tâm', tacGia: 'Dale Carnegie', giaTien: 55000, loaiSach: 'VAT_LY', trongLuong: 0.7, soLuongKho: 15 },
+            { maSach: 'P05', tenSach: 'Nhà Giả Kim', tacGia: 'Paulo Coelho', giaTien: 60000, loaiSach: 'VAT_LY', trongLuong: 0.5, soLuongKho: 12 },
+            { maSach: 'E01', tenSach: 'Thất Tịch Không Mưa', tacGia: 'Lâu Vũ Tình', giaTien: 25000, loaiSach: 'DIEN_TU', dinhDang: 'PDF', dungLuongMB: 15.5 },
+            { maSach: 'E02', tenSach: 'Những Chú Cá Heo Vaquita Cuối Cùng', tacGia: 'Nhiều tác giả', giaTien: 20000, loaiSach: 'DIEN_TU', dinhDang: 'EPUB', dungLuongMB: 8.2 },
+            { maSach: 'E03', tenSach: 'Sự Im Lặng Của Bầy Cừu', tacGia: 'Thomas Harris', giaTien: 28000, loaiSach: 'DIEN_TU', dinhDang: 'PDF', dungLuongMB: 12.0 },
+            { maSach: 'E04', tenSach: 'Tuổi Trẻ Đáng Giá Bao Nhiêu', tacGia: 'Rosie Nguyễn', giaTien: 40000, loaiSach: 'DIEN_TU', dinhDang: 'PDF', dungLuongMB: 10.5 },
+            { maSach: 'E05', tenSach: 'Đắc Nhân Tâm (E-Book)', tacGia: 'Dale Carnegie', giaTien: 35000, loaiSach: 'DIEN_TU', dinhDang: 'EPUB', dungLuongMB: 9.5 }
+        ];
+        let KhoSach = JSON.parse(localStorage.getItem('KhoSach')) || DuLieuSachMacDinh;
+        let KhachHangHienTai = JSON.parse(localStorage.getItem('KhachHangHienTai')) || null;
+        let TuSachDienTu = JSON.parse(localStorage.getItem('TuSachDienTu')) || [];
+        let DanhSachDonHang = JSON.parse(localStorage.getItem('DanhSachDonHang')) || [];
         let GioHang = [];
-
-        async function TaiDanhSachSach() {
-            const PhanHoi = await fetch('/api/sach');
-            const DanhSach = await PhanHoi.json();
-            document.getElementById('danhSachSach').innerHTML = DanhSach.map(s => `
+        let LoaiDangLoc = 'TAT_CA';
+        function LuuDuLieu() {
+            localStorage.setItem('KhoSach', JSON.stringify(KhoSach));
+            localStorage.setItem('KhachHangHienTai', JSON.stringify(KhachHangHienTai));
+            localStorage.setItem('TuSachDienTu', JSON.stringify(TuSachDienTu));
+            localStorage.setItem('DanhSachDonHang', JSON.stringify(DanhSachDonHang));
+        }
+        function MoModal(id) {
+            document.getElementById(id).style.display = 'flex';
+            if (id === 'modalTuSach') HienThiTuSach();
+            if (id === 'modalAdmin') HienThiDonHangAdmin();
+        }
+        function DongModal(id) { document.getElementById(id).style.display = 'none'; }
+        function LocLoaiSach(loai, theLink) {
+            LoaiDangLoc = loai;
+            document.querySelectorAll('.menuChinh a').forEach(a => a.classList.remove('dangChon'));
+            theLink.classList.add('dangChon');
+            document.getElementById('tieuDeDanhSach').innerText =
+                loai === 'VAT_LY' ? 'Sách Giấy (Vật Lý)' : loai === 'DIEN_TU' ? 'Sách Điện Tử (E-Book)' : 'Tất cả sản phẩm';
+            HienThiSach();
+        }
+        function HienThiSach() {
+            const tuKhoa = document.getElementById('tuKhoaTimKiem').value.toLowerCase();
+            const danhSachLoc = KhoSach.filter(s => {
+                const khopLoai = LoaiDangLoc === 'TAT_CA' || s.loaiSach === LoaiDangLoc;
+                const khopTuKhoa = s.tenSach.toLowerCase().includes(tuKhoa) || s.tacGia.toLowerCase().includes(tuKhoa);
+                return khopLoai && khopTuKhoa;
+            });
+            document.getElementById('danhSachSach').innerHTML = danhSachLoc.map(s => `
                 <div class="theSach">
-                    <span class="nhan ${s.loaiSach === 'VAT_LY' ? 'sachGiay' : 'sachDienTu'}">
-                        ${s.loaiSach === 'VAT_LY' ? 'Sách Giấy' : 'E-Book (' + s.dinhDang + ')'}
-                    </span>
-                    <h4>${s.tenSach}</h4>
-                    <p>Tác giả: ${s.tacGia}</p>
-                    <p>Giá: <strong>${s.giaTien.toLocaleString()} đ</strong></p>
-                    <p style="font-size:13px; color:#555;">
-                        ${s.loaiSach === 'VAT_LY' ? 'Tồn kho: ' + s.soLuongKho : 'Dung lượng: ' + s.dungLuongMB + ' MB'}
-                    </p>
-                    <button onclick='ThemVaoGio(${JSON.stringify(s)})'>+ Thêm vào giỏ</button>
+                    <div>
+                        <div class="biaSach ${s.loaiSach === 'VAT_LY' ? 'biaVatLy' : 'biaDienTu'}">
+                            <span class="nhanLoai">${s.loaiSach === 'VAT_LY' ? 'Sách Giấy' : 'E-Book ' + s.dinhDang}</span>
+                            ${s.tenSach}
+                        </div>
+                        <div class="tenSach">${s.tenSach}</div>
+                        <div class="tacGia">${s.tacGia}</div>
+                        <div class="giaTien">${s.giaTien.toLocaleString()} đ</div>
+                        <div class="thongTinPhu">
+                            ${s.loaiSach === 'VAT_LY' ? 'Tồn kho: ' + s.soLuongKho + ' cuốn' : 'Dung lượng: ' + s.dungLuongMB + ' MB'}
+                        </div>
+                    </div>
+                    <button class="nutMua" onclick="ThemVaoGio('${s.maSach}')">+ Thêm vào giỏ</button>
                 </div>
             `).join('');
         }
-
-        async function DangKy() {
-            const DuLieu = new URLSearchParams({
-                hoTen: document.getElementById('hoTen').value,
-                email: document.getElementById('email').value,
-                tenDangNhap: document.getElementById('tenDangNhap').value,
-                matKhau: document.getElementById('matKhau').value
-            });
-            const PhanHoi = await fetch('/api/dangky', { method: 'POST', body: DuLieu });
-            const KetQua = await PhanHoi.json();
-            if (KetQua.loi) return alert(KetQua.loi);
-
-            KhachHangHienTai = KetQua;
-            document.getElementById('trangThaiNguoiDung').innerText = 'Xin chào, ' + KetQua.hoTen;
-            document.getElementById('hopDangKy').style.display = 'none';
-            TaiTuSach();
+        function DangKy() {
+            const hoTen = document.getElementById('hoTen').value.trim();
+            const email = document.getElementById('email').value.trim();
+            if (!hoTen || !email) return alert('Vui lòng nhập đầy đủ họ tên và email!');
+            KhachHangHienTai = { hoTen, email };
+            LuuDuLieu();
+            CapNhatTrangThaiNguoiDung();
+            DongModal('modalDangKy');
+            alert('Đăng ký thành công! Xin chào ' + hoTen);
+        }
+        function CapNhatTrangThaiNguoiDung() {
+            if (KhachHangHienTai) {
+                document.getElementById('trangThaiNguoiDung').innerText = 'Xin chào, ' + KhachHangHienTai.hoTen;
+            }
         }
 
-        function ThemVaoGio(SachChon) {
-            GioHang.push(SachChon);
+        function ThemVaoGio(maSach) {
+            const sach = KhoSach.find(s => s.maSach === maSach);
+            if (sach.loaiSach === 'VAT_LY' && sach.soLuongKho <= 0) {
+                return alert('Sách này đã hết hàng trong kho!');
+            }
+            GioHang.push(sach);
             HienThiGioHang();
         }
-
         function HienThiGioHang() {
             document.getElementById('soLuongGio').innerText = GioHang.length;
-            document.getElementById('danhSachGio').innerHTML = GioHang.map(s => `<li>${s.tenSach} - ${s.giaTien.toLocaleString()} đ</li>`).join('');
-            const Tong = GioHang.reduce((CongDon, s) => CongDon + s.giaTien, 0);
-            document.getElementById('tongTien').innerText = Tong.toLocaleString();
+            document.getElementById('danhSachGio').innerHTML = GioHang.length
+                ? GioHang.map(s => `<li><span>${s.tenSach}</span><strong>${s.giaTien.toLocaleString()} đ</strong></li>`).join('')
+                : '<li>Giỏ hàng đang trống.</li>';
+            const tong = GioHang.reduce((t, s) => t + s.giaTien, 0);
+            document.getElementById('tongTien').innerText = tong.toLocaleString();
         }
-
-        async function ThanhToan() {
-            if (!KhachHangHienTai) return alert('Bạn cần đăng ký khách hàng trước!');
+        function ThanhToan() {
+            if (!KhachHangHienTai) { DongModal('modalGioHang'); MoModal('modalDangKy'); return alert('Vui lòng đăng ký khách hàng trước!'); }
             if (GioHang.length === 0) return alert('Giỏ hàng đang trống!');
-
-            const DuLieu = new URLSearchParams({
-                maKH: KhachHangHienTai.maKH,
-                danhSachMa: GioHang.map(s => s.maSach).join(',')
+            let coSachVatLy = false;
+            GioHang.forEach(s => {
+                if (s.loaiSach === 'DIEN_TU') {
+                    if (!TuSachDienTu.some(e => e.maSach === s.maSach)) TuSachDienTu.push(s);
+                } else {
+                    coSachVatLy = true;
+                }
             });
-            const PhanHoi = await fetch('/api/thanhtoan', { method: 'POST', body: DuLieu });
-            const KetQua = await PhanHoi.json();
-            if (KetQua.loi) return alert(KetQua.loi);
-
-            document.getElementById('thongBaoDon').innerText = `Đặt hàng thành công! Mã đơn: #${KetQua.maDonHang} (${KetQua.trangThai})`;
+            const maDon = DanhSachDonHang.length + 1;
+            const trangThai = coSachVatLy ? 'CHO_XAC_NHAN' : 'HOAN_THANH';
+            DanhSachDonHang.push({ maDon, khachHang: KhachHangHienTai.hoTen, sach: [...GioHang], trangThai });
+            LuuDuLieu();
+            document.getElementById('thongBaoDon').innerText = `Đặt hàng thành công! Mã đơn: #${maDon} (${trangThai})`;
             GioHang = [];
             HienThiGioHang();
-            TaiTuSach();
         }
-
-        async function TaiTuSach() {
-            if (!KhachHangHienTai) return;
-            const PhanHoi = await fetch('/api/tusach?maKH=' + KhachHangHienTai.maKH);
-            const DanhSach = await PhanHoi.json();
-            document.getElementById('tuSachDienTu').innerHTML = DanhSach.length
-                ? DanhSach.map(s => `<li>${s.tenSach} [${s.dinhDang}] - Sẵn sàng đọc</li>`).join('')
+        function HienThiTuSach() {
+            document.getElementById('tuSachDienTu').innerHTML = TuSachDienTu.length
+                ? TuSachDienTu.map(s => `<li><span>${s.tenSach} [${s.dinhDang}]</span><span style="color:green;">Sẵn sàng đọc</span></li>`).join('')
                 : '<li>Chưa có sách điện tử nào.</li>';
         }
-
-        async function DuyetDon() {
-            const DuLieu = new URLSearchParams({
-                taiKhoan: document.getElementById('taiKhoanAdmin').value,
-                matKhau: document.getElementById('matKhauAdmin').value,
-                maDonHang: document.getElementById('maDonCanDuyet').value
-            });
-            const PhanHoi = await fetch('/api/admin/duyet', { method: 'POST', body: DuLieu });
-            const KetQua = await PhanHoi.json();
-            document.getElementById('thongBaoAdmin').innerText = KetQua.loi || KetQua.thongBao;
-            TaiDanhSachSach();
+        function HienThiDonHangAdmin() {
+            document.getElementById('danhSachDonHangAdmin').innerHTML = DanhSachDonHang.length
+                ? DanhSachDonHang.map(d => `<li><span>Đơn #${d.maDon} (${d.khachHang})</span><strong>${d.trangThai}</strong></li>`).join('')
+                : '<li>Chưa có đơn hàng nào.</li>';
         }
-
-        TaiDanhSachSach();
+        function DuyetDon() {
+            const tk = document.getElementById('taiKhoanAdmin').value;
+            const mk = document.getElementById('matKhauAdmin').value;
+            const maDon = parseInt(document.getElementById('maDonCanDuyet').value);
+            if (!((tk === 'admin' && mk === '123') || (tk === 'Kyanh123' && mk === '@a123'))) {
+                return document.getElementById('thongBaoAdmin').innerText = 'Sai tài khoản hoặc mật khẩu Admin!';
+            }
+            const don = DanhSachDonHang.find(d => d.maDon === maDon);
+            if (!don) return document.getElementById('thongBaoAdmin').innerText = 'Không tìm thấy mã đơn này!';
+            don.sach.forEach(s => {
+                if (s.loaiSach === 'VAT_LY') {
+                    const sachTrongKho = KhoSach.find(k => k.maSach === s.maSach);
+                    if (sachTrongKho && sachTrongKho.soLuongKho > 0) sachTrongKho.soLuongKho--;
+                }
+            });
+            don.trangThai = 'DA_XAC_NHAN_DANG_GIAO';
+            LuuDuLieu();
+            document.getElementById('thongBaoAdmin').style.color = 'green';
+            document.getElementById('thongBaoAdmin').innerText = `Đã duyệt đơn #${maDon} và trừ tồn kho!`;
+            HienThiSach();
+            HienThiDonHangAdmin();
+        }
+        CapNhatTrangThaiNguoiDung();
+        HienThiSach();
+        HienThiGioHang();
     </script>
 </body>
 </html>
