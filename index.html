@@ -96,7 +96,6 @@
         <h2 class="tieuDeMuc" id="tieuDeDanhSach">Tất cả sản phẩm</h2>
         <div class="luoiSach" id="danhSachSach"></div>
     </div>
-
     <div class="nenModal" id="modalDangKy">
         <div class="hopModal">
             <div class="dauModal">
@@ -147,7 +146,6 @@
             <ul class="danhSachMuc" id="danhSachDonHangAdmin"></ul>
         </div>
     </div>
-
     <footer>
         © 2026 Dự án Website Bán Sách - Lập trình Hướng đối tượng (OOP)
     </footer>
@@ -164,31 +162,44 @@
             { maSach: 'E04', tenSach: 'Tuổi Trẻ Đáng Giá Bao Nhiêu', tacGia: 'Rosie Nguyễn', giaTien: 40000, loaiSach: 'DIEN_TU', dinhDang: 'PDF', dungLuongMB: 10.5 },
             { maSach: 'E05', tenSach: 'Đắc Nhân Tâm (E-Book)', tacGia: 'Dale Carnegie', giaTien: 35000, loaiSach: 'DIEN_TU', dinhDang: 'EPUB', dungLuongMB: 9.5 }
         ];
-        const ANH_MAC_DINH = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' 
-            height='260' viewBox='0 0 200 260'%3E%3Crect width='200' height='260' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' 
-            dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='16' fill='%23475569'%3EBìa Sách%3C/text%3E%3C/svg%3E";
+        const ANH_MAC_DINH = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='260' viewBox='0 0 200 260'%3E%3Crect width='200' height='260' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='16' fill='%23475569'%3EBìa Sách%3C/text%3E%3C/svg%3E";
         function LayLinkAnh(maSach) {
-            const banDoAnh = {
-                'P01': 'https://salt.tikicdn.com/ts/product/b2/f3/04/28703c6b0e295d11c1d084693a1c6d1e.jpg',
-                'P02': 'https://product.hstatic.net/200000343865/product/combo_sherlock_holmes_-_tieu_thuyet_toan_tap__2_tap__bia_cung__sieu_gia_re_1d02319828814d91b68a728c6e0c181f_large.jpg',
-                'P03': 'https://product.hstatic.net/200000343865/product/rung_na_uy__tai_ban_2021___bia_mem__813069c7a6194b739549f7f8d245f3ef_large.jpg',
-                'P04': 'https://salt.tikicdn.com/ts/product/a6/f6/c5/321e8a047ac44f2a8c3fe694e1893c5b.jpg',
-                'P05': 'https://salt.tikicdn.com/ts/product/44/73/27/fd3e0005964b597f63e70661d0e506f8.jpg',
-                'E01': 'https://static.cdn.vitan.vn/o/vitasrs/bookcover/320x480/600183af6708300007ed6b80.jpg',
-                'E02': 'https://nhasachphuongnam.com/images/detailed/193/nhung-chu-ca-heo-vaquita-cuoi-cung.jpg',
-                'E03': 'https://upload.wikimedia.org/wikipedia/en/0/08/The_Silence_of_the_Lambs_-_film_poster.jpg',
-                'E04': 'https://salt.tikicdn.com/ts/product/3e/ca/78/a3f404c559d0c6c256457c1a86417659.jpg',
-                'E05': 'https://bizweb.dktcdn.net/100/363/035/products/sach-dac-nhan-tam.jpg?v=1695631614972'
+            const danhSachAnh = {
+                'P01': './P01-ben-xe.jpg',
+                'P02': './P02-sherlock-holmes.jpg',
+                'P03': './P03-rung-na-uy.jpg',
+                'P04': './P04-dac-nhan-tam.jpg',
+                'P05': './P05-nha-gia-kim.jpg',
+                'E01': './E01-that-tich-khong-mua.jpg',
+                'E02': './E02-nhung-chu-ca-heo-vaquita.jpg',
+                'E03': './E03-su-im-lang-cua-bay-cuu.jpg',
+                'E04': './E04-tuoi-tre-dang-gia-bao-nhieu.jpg',
+                'E05': './E05-dac-nhan-tam-ebook.jpg'
             };
-            return banDoAnh[maSach] || ANH_MAC_DINH;
+            return danhSachAnh[maSach] || ANH_MAC_DINH;
         }
+        let CoServerJava = false;
         let KhoSach = JSON.parse(localStorage.getItem('KhoSach')) || DuLieuSachMacDinh;
         let KhachHangHienTai = JSON.parse(localStorage.getItem('KhachHangHienTai')) || null;
         let TuSachDienTu = JSON.parse(localStorage.getItem('TuSachDienTu')) || [];
         let DanhSachDonHang = JSON.parse(localStorage.getItem('DanhSachDonHang')) || [];
         let GioHang = [];
         let LoaiDangLoc = 'TAT_CA';
-        function LuuDuLieu() {
+        async function KhoiTaoDuLieu() {
+            try {
+                const PhanHoi = await fetch('/api/sach');
+                if (PhanHoi.ok) {
+                    KhoSach = await PhanHoi.json();
+                    CoServerJava = true;
+                }
+            } catch (e) {
+                CoServerJava = false;
+            }
+            CapNhatTrangThaiNguoiDung();
+            HienThiSach();
+            HienThiGioHang();
+        }
+        function LuuDuLieuCucBo() {
             localStorage.setItem('KhoSach', JSON.stringify(KhoSach));
             localStorage.setItem('KhachHangHienTai', JSON.stringify(KhachHangHienTai));
             localStorage.setItem('TuSachDienTu', JSON.stringify(TuSachDienTu));
@@ -233,12 +244,22 @@
                 </div>
             `).join('');
         }
-        function DangKy() {
+        async function DangKy() {
             const hoTen = document.getElementById('hoTen').value.trim();
             const email = document.getElementById('email').value.trim();
+            const tenDangNhap = document.getElementById('tenDangNhap').value.trim();
+            const matKhau = document.getElementById('matKhau').value.trim();
             if (!hoTen || !email) return alert('Vui lòng nhập đầy đủ họ tên và email!');
-            KhachHangHienTai = { hoTen, email };
-            LuuDuLieu();
+            if (CoServerJava) {
+                const DuLieu = new URLSearchParams({ hoTen, email, tenDangNhap, matKhau });
+                const PhanHoi = await fetch('/api/dangky', { method: 'POST', body: DuLieu });
+                const KetQua = await PhanHoi.json();
+                if (KetQua.loi) return alert(KetQua.loi);
+                KhachHangHienTai = KetQua;
+            } else {
+                KhachHangHienTai = { maKH: 1, hoTen, email };
+                LuuDuLieuCucBo();
+            }
             CapNhatTrangThaiNguoiDung();
             DongModal('modalDangKy');
             alert('Đăng ký thành công! Xin chào ' + hoTen);
@@ -264,61 +285,90 @@
             const tong = GioHang.reduce((t, s) => t + s.giaTien, 0);
             document.getElementById('tongTien').innerText = tong.toLocaleString();
         }
-        function ThanhToan() {
+        async function ThanhToan() {
             if (!KhachHangHienTai) { DongModal('modalGioHang'); MoModal('modalDangKy'); return alert('Vui lòng đăng ký khách hàng trước!'); }
             if (GioHang.length === 0) return alert('Giỏ hàng đang trống!');
-            let coSachVatLy = false;
-            GioHang.forEach(s => {
-                if (s.loaiSach === 'DIEN_TU') {
-                    if (!TuSachDienTu.some(e => e.maSach === s.maSach)) TuSachDienTu.push(s);
-                } else {
-                    coSachVatLy = true;
-                }
-            });
-            const maDon = DanhSachDonHang.length + 1;
-            const trangThai = coSachVatLy ? 'CHO_XAC_NHAN' : 'HOAN_THANH';
-            DanhSachDonHang.push({ maDon, khachHang: KhachHangHienTai.hoTen, sach: [...GioHang], trangThai });
-            LuuDuLieu();
-            document.getElementById('thongBaoDon').innerText = `Đặt hàng thành công! Mã đơn: #${maDon} (${trangThai})`;
+            if (CoServerJava) {
+                const DuLieu = new URLSearchParams({
+                    maKH: KhachHangHienTai.maKH,
+                    danhSachMa: GioHang.map(s => s.maSach).join(',')
+                });
+                const PhanHoi = await fetch('/api/thanhtoan', { method: 'POST', body: DuLieu });
+                const KetQua = await PhanHoi.json();
+                if (KetQua.loi) return alert(KetQua.loi);
+                document.getElementById('thongBaoDon').innerText = `Đặt hàng thành công! Mã đơn: #${KetQua.maDonHang} (${KetQua.trangThai})`;
+            } else {
+                let coSachVatLy = false;
+                GioHang.forEach(s => {
+                    if (s.loaiSach === 'DIEN_TU') {
+                        if (!TuSachDienTu.some(e => e.maSach === s.maSach)) TuSachDienTu.push(s);
+                    } else {
+                        coSachVatLy = true;
+                    }
+                });
+                const maDon = DanhSachDonHang.length + 1;
+                const trangThai = coSachVatLy ? 'CHO_XAC_NHAN' : 'HOAN_THANH';
+                DanhSachDonHang.push({ maDon, khachHang: KhachHangHienTai.hoTen, sach: [...GioHang], trangThai });
+                LuuDuLieuCucBo();
+                document.getElementById('thongBaoDon').innerText = `Đặt hàng thành công! Mã đơn: #${maDon} (${trangThai})`;
+            }
             GioHang = [];
             HienThiGioHang();
         }
-        function HienThiTuSach() {
-            document.getElementById('tuSachDienTu').innerHTML = TuSachDienTu.length
-                ? TuSachDienTu.map(s => `<li><span>${s.tenSach} [${s.dinhDang}]</span><span style="color:green;">Sẵn sàng đọc</span></li>`).join('')
-                : '<li>Chưa có sách điện tử nào.</li>';
+        async function HienThiTuSach() {
+            if (CoServerJava && KhachHangHienTai) {
+                const PhanHoi = await fetch('/api/tusach?maKH=' + KhachHangHienTai.maKH);
+                const DanhSach = await PhanHoi.json();
+                document.getElementById('tuSachDienTu').innerHTML = DanhSach.length
+                    ? DanhSach.map(s => `<li><span>${s.tenSach} [${s.dinhDang}]</span><span style="color:green;">Sẵn sàng đọc</span></li>`).join('')
+                    : '<li>Chưa có sách điện tử nào.</li>';
+            } else {
+                document.getElementById('tuSachDienTu').innerHTML = TuSachDienTu.length
+                    ? TuSachDienTu.map(s => `<li><span>${s.tenSach} [${s.dinhDang}]</span><span style="color:green;">Sẵn sàng đọc</span></li>`).join('')
+                    : '<li>Chưa có sách điện tử nào.</li>';
+            }
         }
         function HienThiDonHangAdmin() {
-            document.getElementById('danhSachDonHangAdmin').innerHTML = DanhSachDonHang.length
-                ? DanhSachDonHang.map(d => `<li><span>Đơn #${d.maDon} (${d.khachHang})</span><strong>${d.trangThai}</strong></li>`).join('')
-                : '<li>Chưa có đơn hàng nào.</li>';
+            if (CoServerJava) {
+                document.getElementById('danhSachDonHangAdmin').innerHTML = '<li>Xem mã đơn trong bảng DonHang của SQL Server</li>';
+            } else {
+                document.getElementById('danhSachDonHangAdmin').innerHTML = DanhSachDonHang.length
+                    ? DanhSachDonHang.map(d => `<li><span>Đơn #${d.maDon} (${d.khachHang})</span><strong>${d.trangThai}</strong></li>`).join('')
+                    : '<li>Chưa có đơn hàng nào.</li>';
+            }
         }
-        function DuyetDon() {
+        async function DuyetDon() {
             const tk = document.getElementById('taiKhoanAdmin').value;
             const mk = document.getElementById('matKhauAdmin').value;
             const maDon = parseInt(document.getElementById('maDonCanDuyet').value);
-            if (!((tk === 'admin' && mk === '123') || (tk === 'Kyanh123' && mk === '@a123'))) {
-                return document.getElementById('thongBaoAdmin').innerText = 'Sai tài khoản hoặc mật khẩu Admin!';
-            }
-            const don = DanhSachDonHang.find(d => d.maDon === maDon);
-            if (!don) return document.getElementById('thongBaoAdmin').innerText = 'Không tìm thấy mã đơn này!';
-            don.sach.forEach(s => {
-                if (s.loaiSach === 'VAT_LY') {
-                    const sachTrongKho = KhoSach.find(k => k.maSach === s.maSach);
-                    if (sachTrongKho && sachTrongKho.soLuongKho > 0) sachTrongKho.soLuongKho--;
+            if (CoServerJava) {
+                const DuLieu = new URLSearchParams({ taiKhoan: tk, matKhau: mk, maDonHang: maDon });
+                const PhanHoi = await fetch('/api/admin/duyet', { method: 'POST', body: DuLieu });
+                const KetQua = await PhanHoi.json();
+                document.getElementById('thongBaoAdmin').style.color = KetQua.loi ? 'red' : 'green';
+                document.getElementById('thongBaoAdmin').innerText = KetQua.loi || KetQua.thongBao;
+                await KhoiTaoDuLieu();
+            } else {
+                if (!((tk === 'admin' && mk === '123') || (tk === 'Kyanh123' && mk === '@a123'))) {
+                    return document.getElementById('thongBaoAdmin').innerText = 'Sai tài khoản hoặc mật khẩu Admin!';
                 }
-            });
-            don.trangThai = 'DA_XAC_NHAN_DANG_GIAO';
-            LuuDuLieu();
-            document.getElementById('thongBaoAdmin').style.color = 'green';
-            document.getElementById('thongBaoAdmin').innerText = `Đã duyệt đơn #${maDon} và trừ tồn kho!`;
-            HienThiSach();
-            HienThiDonHangAdmin();
+                const don = DanhSachDonHang.find(d => d.maDon === maDon);
+                if (!don) return document.getElementById('thongBaoAdmin').innerText = 'Không tìm thấy mã đơn này!';
+                don.sach.forEach(s => {
+                    if (s.loaiSach === 'VAT_LY') {
+                        const sachTrongKho = KhoSach.find(k => k.maSach === s.maSach);
+                        if (sachTrongKho && sachTrongKho.soLuongKho > 0) sachTrongKho.soLuongKho--;
+                    }
+                });
+                don.trangThai = 'DA_XAC_NHAN_DANG_GIAO';
+                LuuDuLieuCucBo();
+                document.getElementById('thongBaoAdmin').style.color = 'green';
+                document.getElementById('thongBaoAdmin').innerText = `Đã duyệt đơn #${maDon} và trừ tồn kho!`;
+                HienThiSach();
+                HienThiDonHangAdmin();
+            }
         }
-        CapNhatTrangThaiNguoiDung();
-        HienThiSach();
-        HienThiGioHang();
+        KhoiTaoDuLieu();
     </script>
 </body>
-</html>
 </html>
