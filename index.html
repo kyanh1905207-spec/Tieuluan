@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Cửa Hàng Sách OOP</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f2f4f8; }
+        header { background: #1e3a8a; color: white; padding: 15px 25px; display: flex; justify-content: space-between; }
+        .khungChinh { max-width: 1050px; margin: 20px auto; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; padding: 0 10px; }
+        .hop { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .luoiSach { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .theSach { border: 1px solid #ddd; padding: 12px; border-radius: 6px; }
+        .nhan { padding: 3px 7px; font-size: 12px; border-radius: 4px; color: white; }
+        .sachGiay { background: #059669; }
+        .sachDienTu { background: #2563eb; }
+        button { background: #1e3a8a; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; margin-top: 6px; }
+        input { width: 92%; padding: 7px; margin: 4px 0; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>Nhà Sách Trực Tuyến</h2>
+        <div id="trangThaiNguoiDung">Chưa đăng nhập</div>
+    </header>
+
+    <div class="khungChinh">
+        <div class="hop">
+            <h3>Danh sách Sách</h3>
+            <div id="danhSachSach" class="luoiSach">Đang tải dữ liệu...</div>
+        </div>
+
+        <div>
+            <div class="hop" id="hopDangKy">
+                <h3>1. Đăng ký Khách hàng</h3>
+                <input id="hoTen" placeholder="Họ tên">
+                <input id="email" placeholder="Email">
+                <input id="tenDangNhap" placeholder="Tên đăng nhập">
+                <input id="matKhau" type="password" placeholder="Mật khẩu">
+                <button onclick="DangKy()">Đăng ký</button>
+            </div>
+
+            <div class="hop">
+                <h3>2. Giỏ hàng (<span id="soLuongGio">0</span>)</h3>
+                <ul id="danhSachGio"></ul>
+                <p><strong>Tổng tiền: <span id="tongTien">0</span> đ</strong></p>
+                <button onclick="ThanhToan()">Thanh toán</button>
+                <p id="thongBaoDon" style="color: green; font-weight: bold;"></p>
+            </div>
+
+            <div class="hop">
+                <h3>3. Tủ Sách Điện Tử</h3>
+                <ul id="tuSachDienTu"><li>Chưa có sách điện tử nào.</li></ul>
+            </div>
+
+            <div class="hop">
+                <h3>4. Admin Duyệt Đơn Sách Giấy</h3>
+                <input id="taiKhoanAdmin" placeholder="Tài khoản (vd: admin)">
+                <input id="matKhauAdmin" type="password" placeholder="Mật khẩu (vd: 123)">
+                <input id="maDonCanDuyet" placeholder="Nhập Mã Đơn Hàng">
+                <button onclick="DuyetDon()">Xác nhận giao</button>
+                <p id="thongBaoAdmin" style="color: red; font-weight: bold;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let KhachHangHienTai = null;
+        let GioHang = [];
+
+        async function TaiDanhSachSach() {
+            const PhanHoi = await fetch('/api/sach');
+            const DanhSach = await PhanHoi.json();
+            document.getElementById('danhSachSach').innerHTML = DanhSach.map(s => `
+                <div class="theSach">
+                    <span class="nhan ${s.loaiSach === 'VAT_LY' ? 'sachGiay' : 'sachDienTu'}">
+                        ${s.loaiSach === 'VAT_LY' ? 'Sách Giấy' : 'E-Book (' + s.dinhDang + ')'}
+                    </span>
+                    <h4>${s.tenSach}</h4>
+                    <p>Tác giả: ${s.tacGia}</p>
+                    <p>Giá: <strong>${s.giaTien.toLocaleString()} đ</strong></p>
+                    <p style="font-size:13px; color:#555;">
+                        ${s.loaiSach === 'VAT_LY' ? 'Tồn kho: ' + s.soLuongKho : 'Dung lượng: ' + s.dungLuongMB + ' MB'}
+                    </p>
+                    <button onclick='ThemVaoGio(${JSON.stringify(s)})'>+ Thêm vào giỏ</button>
+                </div>
+            `).join('');
+        }
+
+        async function DangKy() {
+            const DuLieu = new URLSearchParams({
+                hoTen: document.getElementById('hoTen').value,
+                email: document.getElementById('email').value,
+                tenDangNhap: document.getElementById('tenDangNhap').value,
+                matKhau: document.getElementById('matKhau').value
+            });
+            const PhanHoi = await fetch('/api/dangky', { method: 'POST', body: DuLieu });
+            const KetQua = await PhanHoi.json();
+            if (KetQua.loi) return alert(KetQua.loi);
+
+            KhachHangHienTai = KetQua;
+            document.getElementById('trangThaiNguoiDung').innerText = 'Xin chào, ' + KetQua.hoTen;
+            document.getElementById('hopDangKy').style.display = 'none';
+            TaiTuSach();
+        }
+
+        function ThemVaoGio(SachChon) {
+            GioHang.push(SachChon);
+            HienThiGioHang();
+        }
+
+        function HienThiGioHang() {
+            document.getElementById('soLuongGio').innerText = GioHang.length;
+            document.getElementById('danhSachGio').innerHTML = GioHang.map(s => `<li>${s.tenSach} - ${s.giaTien.toLocaleString()} đ</li>`).join('');
+            const Tong = GioHang.reduce((CongDon, s) => CongDon + s.giaTien, 0);
+            document.getElementById('tongTien').innerText = Tong.toLocaleString();
+        }
+
+        async function ThanhToan() {
+            if (!KhachHangHienTai) return alert('Bạn cần đăng ký khách hàng trước!');
+            if (GioHang.length === 0) return alert('Giỏ hàng đang trống!');
+
+            const DuLieu = new URLSearchParams({
+                maKH: KhachHangHienTai.maKH,
+                danhSachMa: GioHang.map(s => s.maSach).join(',')
+            });
+            const PhanHoi = await fetch('/api/thanhtoan', { method: 'POST', body: DuLieu });
+            const KetQua = await PhanHoi.json();
+            if (KetQua.loi) return alert(KetQua.loi);
+
+            document.getElementById('thongBaoDon').innerText = `Đặt hàng thành công! Mã đơn: #${KetQua.maDonHang} (${KetQua.trangThai})`;
+            GioHang = [];
+            HienThiGioHang();
+            TaiTuSach();
+        }
+
+        async function TaiTuSach() {
+            if (!KhachHangHienTai) return;
+            const PhanHoi = await fetch('/api/tusach?maKH=' + KhachHangHienTai.maKH);
+            const DanhSach = await PhanHoi.json();
+            document.getElementById('tuSachDienTu').innerHTML = DanhSach.length
+                ? DanhSach.map(s => `<li>${s.tenSach} [${s.dinhDang}] - Sẵn sàng đọc</li>`).join('')
+                : '<li>Chưa có sách điện tử nào.</li>';
+        }
+
+        async function DuyetDon() {
+            const DuLieu = new URLSearchParams({
+                taiKhoan: document.getElementById('taiKhoanAdmin').value,
+                matKhau: document.getElementById('matKhauAdmin').value,
+                maDonHang: document.getElementById('maDonCanDuyet').value
+            });
+            const PhanHoi = await fetch('/api/admin/duyet', { method: 'POST', body: DuLieu });
+            const KetQua = await PhanHoi.json();
+            document.getElementById('thongBaoAdmin').innerText = KetQua.loi || KetQua.thongBao;
+            TaiDanhSachSach();
+        }
+
+        TaiDanhSachSach();
+    </script>
+</body>
+</html>
